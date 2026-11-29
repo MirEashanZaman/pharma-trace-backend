@@ -15,6 +15,7 @@ contract PharmaEscrowEngine is ReentrancyGuard {
     error PayoutTransferFailed();
     error BreachReasonRequired();
     error CannotRefundAfterCustodyAccepted();
+    error CannotRefundCompliantEscrow();
     error RefundTransferFailed();
     error EscrowNotEligibleForUpkeep();
     error UpkeepConditionsNotMet();
@@ -136,6 +137,7 @@ contract PharmaEscrowEngine is ReentrancyGuard {
         if (bytes(breachReason).length == 0) revert BreachReasonRequired();
         if (msg.sender == order.buyer) {
             if (order.custodyAccepted) revert CannotRefundAfterCustodyAccepted();
+            if (order.coldChainCompliant) revert CannotRefundCompliantEscrow();
         }
 
         order.status = EscrowStatus.REFUNDED;
