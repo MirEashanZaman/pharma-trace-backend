@@ -4,11 +4,11 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run start:prod
+    startCommand: node --experimental-require-module dist/src/main.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: 20.18.0
+        value: 22.12.0
       - key: NODE_ENV
         value: production
       - key: DB_SYNCHRONIZE
