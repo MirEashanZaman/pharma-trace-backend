@@ -4,7 +4,7 @@
 [![NestJS](https://img.shields.io/badge/NestJS-11.0-E0234E.svg)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
 [![Solidity](https://img.shields.io/badge/Solidity-0.8.26-363636.svg)](https://soliditylang.org/)
-[![Tests](https://img.shields.io/badge/Tests-155%2F155%20Passing-00D6B4.svg)](https://github.com/MirEashanZaman/pharma-trace-backend)
+[![Tests](https://img.shields.io/badge/Tests-158%20Passing%20%7C%2095%20Contracts-00D6B4.svg)](https://github.com/MirEashanZaman/pharma-trace-backend)
 [![Compliance](https://img.shields.io/badge/FDA-21%20CFR%20Part%2011-00D6B4.svg)](https://www.fda.gov)
 
 PharmaTrace Backend is an enterprise-grade, event-driven pharmaceutical supply chain tracking, serialization, and cryptographic attestation engine built with NestJS, TypeORM, PostgreSQL, Redis, and Solidity smart contracts deployed on EVM-compatible networks.
@@ -20,6 +20,7 @@ The platform provides end-to-end provenance verification compliant with US FDA 2
 * **Groth16 ZK-SNARK Nullifier Registry**: Zero-knowledge proof verification with an on-chain and in-memory nullifier registry preventing proof-replay attacks on temperature excursions.
 * **ERC-4337 Account Abstraction Paymaster**: Enterprise paymaster sponsoring gas fees for warehouse operations via UserOperations.
 * **Double-Gated Authentication**: Dual support for HttpOnly SameSite Secure cookies and Authorization Bearer headers with Redis-backed session invalidation and rate throttling.
+* **Multi-Factor OTP & Granular Rate Limiting**: Secure OTP email generation and verification, Redis-backed account lockout on consecutive brute-force failures, and per-route rate limiting.
 * **Automated ALCOA+ Audit Engine**: Evaluates records against FDA 21 CFR Part 11 data integrity standards (Attributable, Legible, Contemporaneous, Original, Accurate).
 * **OpenAPI / Swagger 3.0 Portal**: Interactive API documentation and endpoint testing portal available at `/api/docs`.
 * **Centralized Global Exception Filter**: Sanitizes database and ORM errors, preventing schema leaks while returning RFC-7807 compliant error envelopes.
@@ -76,7 +77,10 @@ Interactive Swagger documentation is available at `http://localhost:3500/api/doc
 | :--- | :--- | :--- | :--- |
 | POST | `/auth/register` | Public | Register enterprise stakeholder account |
 | POST | `/auth/login` | Public | Authenticate via email and password; sets HttpOnly cookies |
+| POST | `/auth/web3-nonce` | Public | Generate replay-safe EIP-191 challenge nonce |
 | POST | `/auth/web3-login` | Public | Authenticate via EIP-191 MetaMask personal signature |
+| POST | `/auth/otp/send` | Public / Auth | Dispatch multi-factor cryptographic OTP token |
+| POST | `/auth/otp/verify` | Public / Auth | Constant-time verification of multi-factor OTP |
 | POST | `/auth/refresh` | Public | Rotate refresh token and update session cookies |
 | POST | `/auth/logout` | Authenticated | Revoke JWT session in Redis and clear authentication cookies |
 | GET | `/auth/profile` | Authenticated | Retrieve authenticated user profile |
@@ -174,8 +178,11 @@ npm run start:prod
 ### Automated Tests
 
 ```bash
-# Execute Jest unit and integration test suite (155 tests)
+# Execute Jest unit and integration test suite (158 tests)
 npm run test
+
+# Execute Hardhat Solidity smart contract tests (95 tests)
+npm run test:contracts
 
 # Run tests with code coverage analysis
 npm run test:cov
