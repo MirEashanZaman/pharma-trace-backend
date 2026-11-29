@@ -26,20 +26,37 @@ import { HealthModule } from './health/health.module';
       },
     ]),
 
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 5432,
-      username: process.env.DB_USERNAME || 'postgres',
-      password: process.env.DB_PASSWORD || '12345',
-      database: process.env.DB_DATABASE || 'pharma_trace',
-      autoLoadEntities: true,
-      synchronize:
-        process.env.NODE_ENV !== 'production' &&
-        process.env.DB_SYNCHRONIZE !== 'false',
-      ssl:
-        process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
-    }),
+    TypeOrmModule.forRoot(
+      process.env.DATABASE_URL
+        ? {
+            type: 'postgres',
+            url: process.env.DATABASE_URL,
+            autoLoadEntities: true,
+            synchronize:
+              process.env.DB_SYNCHRONIZE === 'true' ||
+              process.env.NODE_ENV !== 'production',
+            ssl:
+              process.env.DB_SSL === 'false'
+                ? false
+                : { rejectUnauthorized: false },
+          }
+        : {
+            type: 'postgres',
+            host: process.env.DB_HOST || 'localhost',
+            port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 5432,
+            username: process.env.DB_USERNAME || 'postgres',
+            password: process.env.DB_PASSWORD || '12345',
+            database: process.env.DB_DATABASE || 'pharma_trace',
+            autoLoadEntities: true,
+            synchronize:
+              process.env.DB_SYNCHRONIZE === 'true' ||
+              process.env.NODE_ENV !== 'production',
+            ssl:
+              process.env.DB_SSL === 'true'
+                ? { rejectUnauthorized: false }
+                : false,
+          },
+    ),
 
     RedisModule,
     MailModule,
