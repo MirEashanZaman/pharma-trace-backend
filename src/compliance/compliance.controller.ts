@@ -9,6 +9,7 @@ import {
   Query,
   Inject,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   ComplianceEngine,
   RegulatoryRuleEvaluator,
@@ -43,6 +44,7 @@ export class ComplianceController {
     private readonly rules: IComplianceRule[],
   ) {}
 
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('evaluate')
   evaluateCompliance(@Body() data: EvaluateComplianceDto) {
     const results = this.ruleEvaluator.evaluateAll(this.rules, data);
@@ -56,6 +58,7 @@ export class ComplianceController {
     };
   }
 
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('anchor')
   async anchorCompliance(@Body() body: AnchorComplianceDto) {
     const secret = body.secret || 'pharmatrace-default-signing-key';
