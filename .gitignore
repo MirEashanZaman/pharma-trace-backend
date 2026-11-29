@@ -25,12 +25,21 @@ Desktop.ini
 *.keystore
 service-account*.json
 
-# IDEs
+# IDEs & Editors
 .idea
 .vscode
 *.sublime-workspace
 *.sw?
+.claude/
+.cursor/
+.windsurf/
+
+# Embedded & Hardware
 .pio/
+**/.pio/
+**/.pioenvs/
+**/.piolibdeps/
+*.ipch
 
 # Environment
 .env
@@ -80,5 +89,14 @@ dump.rdb
 .eslintcache
 .prettiercache
 test-results/
-**/.pio/
 **/.vscode/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/
+env/
+ENV/
