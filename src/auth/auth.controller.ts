@@ -60,6 +60,7 @@ export class AuthController {
     }
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Get('challenge/:walletAddress')
   getChallenge(@Param('walletAddress') walletAddress: string) {
     return this.authService.generateChallenge(walletAddress);
@@ -84,6 +85,7 @@ export class AuthController {
     return result;
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('refresh')
   async refreshSession(
     @Body() body: { userId: number; refreshToken: string },
@@ -125,6 +127,7 @@ export class AuthController {
     return this.authService.forgotPassword(dto);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('verify-otp')
   verifyOtp(@Body() dto: VerifyOtpDto) {
     return this.authService.verifyOtp(dto);
