@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: pharma-trace-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SYNCHRONIZE
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - fromDatabase:
+          name: pharma-trace-db
+          property: connectionString
+        key: DATABASE_URL
+
+databases:
+  - name: pharma-trace-db
+    databaseName: pharma_trace
+    user: pharma_user
+    plan: free
