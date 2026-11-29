@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install --include=dev && npm run build
-    startCommand: node --experimental-require-module dist/src/main.js
+    startCommand: node --experimental-require-module dist/scripts/seed.js && node --experimental-require-module dist/src/main.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
