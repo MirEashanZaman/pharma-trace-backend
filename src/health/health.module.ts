@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from './health.controller';
 import { HealthService } from './health.service';
+import { KeepAliveService } from './keep-alive.service';
 import { RedisModule } from '../redis/redis.module';
 
 @Module({
   imports: [RedisModule],
   controllers: [HealthController],
-  providers: [HealthService],
-  exports: [HealthService],
+  providers: [HealthService, KeepAliveService],
+  exports: [HealthService, KeepAliveService],
 })
 export class HealthModule {}
