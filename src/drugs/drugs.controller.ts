@@ -10,6 +10,7 @@ import {
   Header,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { DrugsService } from './drugs.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -23,6 +24,7 @@ export class DrugsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.MANUFACTURER, UserRole.ADMIN)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post()
   createDrug(
     @Body()
@@ -44,6 +46,7 @@ export class DrugsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.MANUFACTURER, UserRole.ADMIN)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('bulk')
   bulkCreateDrugs(
     @Body()
