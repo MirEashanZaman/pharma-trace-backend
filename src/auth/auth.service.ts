@@ -10,7 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomUUID, randomInt } from 'crypto';
 import { User, UserRole } from './entities/user.entity';
 import { Invitation } from './entities/invitation.entity';
 import {
@@ -219,8 +219,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
+    const email = dto.email.toLowerCase().trim();
     const user = await this.userRepository.findOne({
-      where: { email: dto.email.toLowerCase().trim() },
+      where: { email },
     });
 
     if (!user) {
@@ -229,25 +230,41 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = randomInt(100000, 1000000).toString();
     const otpHash = createHash('sha256').update(otp).digest('hex');
 
     user.resetPasswordOtpHash = otpHash;
     user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
     await this.userRepository.save(user);
 
+    // Reset any prior failed attempts counter upon generating new OTP
+    await this.redisService.del(`auth:otp_attempts:${email}`);
+
     await this.mailService.sendPasswordResetOtp(user.email, otp);
 
-    return {
+    const response: {
+      success: boolean;
+      message: string;
+      previewOtp?: string;
+    } = {
       success: true,
       message: 'A 6-digit verification code has been sent to your email.',
-      previewOtp: otp,
     };
+
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      process.env.ALLOW_DEMO_OTP === 'true'
+    ) {
+      response.previewOtp = otp;
+    }
+
+    return response;
   }
 
   async verifyOtp(dto: VerifyOtpDto) {
+    const email = dto.email.toLowerCase().trim();
     const user = await this.userRepository.findOne({
-      where: { email: dto.email.toLowerCase().trim() },
+      where: { email },
     });
 
     if (!user || !user.resetPasswordOtpHash || !user.resetPasswordOtpExpires) {
@@ -262,12 +279,41 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    const inputHash = createHash('sha256').update(dto.otp.trim()).digest('hex');
-    if (inputHash !== user.resetPasswordOtpHash) {
+    const attemptsKey = `auth:otp_attempts:${email}`;
+    const attempts = (await this.redisService.get<number>(attemptsKey)) || 0;
+
+    if (attempts >= 5) {
+      user.resetPasswordOtpHash = undefined;
+      user.resetPasswordOtpExpires = undefined;
+      await this.userRepository.save(user);
+      await this.redisService.del(attemptsKey);
       throw new BadRequestException(
-        'Invalid verification code. Please check and try again.',
+        'Too many failed attempts. Verification code has been invalidated. Please request a new one.',
       );
     }
+
+    const inputHash = createHash('sha256').update(dto.otp.trim()).digest('hex');
+    if (inputHash !== user.resetPasswordOtpHash) {
+      const newAttempts = attempts + 1;
+      await this.redisService.set(attemptsKey, newAttempts, 600);
+
+      if (newAttempts >= 5) {
+        user.resetPasswordOtpHash = undefined;
+        user.resetPasswordOtpExpires = undefined;
+        await this.userRepository.save(user);
+        await this.redisService.del(attemptsKey);
+        throw new BadRequestException(
+          'Too many failed attempts. Verification code has been invalidated. Please request a new one.',
+        );
+      }
+
+      throw new BadRequestException(
+        `Invalid verification code. ${5 - newAttempts} attempts remaining.`,
+      );
+    }
+
+    // Success: clear failed attempts
+    await this.redisService.del(attemptsKey);
 
     return {
       success: true,
@@ -276,8 +322,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async resetPassword(dto: ResetPasswordDto) {
+    const email = dto.email.toLowerCase().trim();
     const user = await this.userRepository.findOne({
-      where: { email: dto.email.toLowerCase().trim() },
+      where: { email },
     });
 
     if (!user || !user.resetPasswordOtpHash || !user.resetPasswordOtpExpires) {
@@ -299,6 +346,8 @@ export class AuthService implements OnModuleInit {
     user.resetPasswordOtpHash = undefined;
     user.resetPasswordOtpExpires = undefined;
     await this.userRepository.save(user);
+
+    await this.redisService.del(`auth:otp_attempts:${email}`);
 
     return {
       success: true,
