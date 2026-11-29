@@ -9,16 +9,33 @@ import { createHash } from 'crypto';
 async function seed() {
     console.log('Seeding Database with Default Accounts & Genesis Batches...');
 
-    const dataSource = new DataSource({
-        type: 'postgres',
-        host: process.env.DB_HOST || 'localhost',
-        port: parseInt(process.env.DB_PORT || '5432'),
-        username: process.env.DB_USERNAME || 'postgres',
-        password: process.env.DB_PASSWORD || '12345',
-        database: process.env.DB_NAME || 'pharma_trace',
-        entities: [User, Drug, DrugEvent],
-        synchronize: true,
-    });
+    const dataSource = new DataSource(
+      process.env.DATABASE_URL
+        ? {
+            type: 'postgres',
+            url: process.env.DATABASE_URL,
+            entities: [User, Drug, DrugEvent],
+            synchronize: true,
+            ssl:
+              process.env.DB_SSL === 'false'
+                ? false
+                : { rejectUnauthorized: false },
+          }
+        : {
+            type: 'postgres',
+            host: process.env.DB_HOST || 'localhost',
+            port: parseInt(process.env.DB_PORT || '5432'),
+            username: process.env.DB_USERNAME || 'postgres',
+            password: process.env.DB_PASSWORD || '12345',
+            database: process.env.DB_NAME || 'pharma_trace',
+            entities: [User, Drug, DrugEvent],
+            synchronize: true,
+            ssl:
+              process.env.DB_SSL === 'true'
+                ? { rejectUnauthorized: false }
+                : false,
+          },
+    );
 
     await dataSource.initialize();
     console.log('Connected to PostgreSQL Database.');
