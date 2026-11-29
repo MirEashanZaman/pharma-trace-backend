@@ -211,6 +211,13 @@ describe("PharmaEscrowEngine Contract", function () {
         escrowEngine.connect(unauthorized).triggerSpoilageRefund(sampleOrderId, "Unauthorized refund")
       ).to.be.revertedWithCustomError(escrowEngine, "Unauthorized");
     });
+
+    it("should reject refund triggers if cold chain is already validated compliant", async function () {
+      await escrowEngine.connect(owner).recordComplianceAndHandshake(sampleOrderId, true, false);
+      await expect(
+        escrowEngine.connect(buyer).triggerSpoilageRefund(sampleOrderId, "False spoilage claim")
+      ).to.be.revertedWithCustomError(escrowEngine, "CannotRefundCompliantEscrow");
+    });
   });
 
   describe("Chainlink Automation Keepers Integration", function () {
