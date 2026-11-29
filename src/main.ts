@@ -47,7 +47,7 @@ async function bootstrap() {
   app.use(urlencoded({ limit: '1mb', extended: true }));
 
   const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS
-    ? process.env.CORS_ALLOWED_ORIGINS.split(',')
+    ? process.env.CORS_ALLOWED_ORIGINS.split(',').map((s) => s.trim())
     : [
         'http://localhost:3000',
         'http://127.0.0.1:3000',
@@ -56,8 +56,18 @@ async function bootstrap() {
       ];
 
   app.enableCors({
-    origin: allowedOrigins,
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.endsWith('.vercel.app') ||
+        process.env.NODE_ENV !== 'production'
+      ) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 
@@ -88,7 +98,8 @@ async function bootstrap() {
     customSiteTitle: 'PharmaTrace Enterprise API Documentation',
   });
 
-  await app.listen(3500);
+  const port = process.env.PORT || 3500;
+  await app.listen(port, '0.0.0.0');
 }
 
 bootstrap();
