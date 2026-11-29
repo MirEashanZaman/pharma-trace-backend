@@ -6,6 +6,8 @@ export const envSchema = z.object({
     .enum(['development', 'production', 'test'])
     .default('development'),
   PORT: z.coerce.number().default(3500),
+  DATABASE_URL: z.string().optional(),
+  CORS_ALLOWED_ORIGINS: z.string().optional(),
   DB_HOST: z.string().default('localhost'),
   DB_PORT: z.coerce.number().default(5432),
   DB_USERNAME: z.string().default('postgres'),
