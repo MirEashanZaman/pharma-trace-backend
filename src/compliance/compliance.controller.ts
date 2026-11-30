@@ -61,8 +61,16 @@ export class ComplianceController {
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('anchor')
   async anchorCompliance(@Body() body: AnchorComplianceDto) {
-    const secret = body.secret || 'pharmatrace-default-signing-key';
-    return this.complianceEngine.processDossier(body.data, secret);
+    const secret = body.secret || process.env.COMPLIANCE_SIGNING_SECRET;
+    if (!secret && process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'FATAL: COMPLIANCE_SIGNING_SECRET is missing in production environment',
+      );
+    }
+    return this.complianceEngine.processDossier(
+      body.data,
+      secret || 'pharmatrace-default-signing-key',
+    );
   }
 
   @Get('rules')
