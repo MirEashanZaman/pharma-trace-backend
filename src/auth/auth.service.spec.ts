@@ -209,19 +209,16 @@ describe('AuthService - Admin Moderation Safeguards', () => {
     });
 
     it('should lock out after 5 consecutive failed OTP attempts', async () => {
-      // First, set up a valid OTP request
       process.env.NODE_ENV = 'development';
       process.env.ALLOW_DEMO_OTP = 'true';
       await service.forgotPassword({ email: 'distributor@pharma.com' });
 
-      // Mock redis attempts tracking
       let redisAttempts = 0;
       mockRedisService.get.mockImplementation(async () => redisAttempts);
       mockRedisService.set.mockImplementation(async (key: string, val: number) => {
         redisAttempts = val;
       });
 
-      // Fail 4 times
       for (let i = 1; i <= 4; i++) {
         await expect(
           service.verifyOtp({ email: 'distributor@pharma.com', otp: '000000' }),
@@ -229,12 +226,10 @@ describe('AuthService - Admin Moderation Safeguards', () => {
         expect(redisAttempts).toBe(i);
       }
 
-      // 5th failed attempt should invalidate the OTP
       await expect(
         service.verifyOtp({ email: 'distributor@pharma.com', otp: '000000' }),
       ).rejects.toThrow('Too many failed attempts');
 
-      // User's OTP hash should now be cleared
       const user = userStore.get(3);
       expect(user?.resetPasswordOtpHash).toBeUndefined();
     });
