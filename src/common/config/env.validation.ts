@@ -26,6 +26,9 @@ export const envSchema = z.object({
     .default('super-secret-jwt-key-change-in-production'),
   JWT_EXPIRATION: z.string().default('24h'),
   RPC_URL: z.string().optional().default('http://127.0.0.1:8545'),
+  VC_ISSUER_PRIVATE_KEY: z.string().optional(),
+  VC_CARRIER_ISSUER_KEY: z.string().optional(),
+  COMPLIANCE_SIGNING_SECRET: z.string().optional(),
 });
 
 export type ValidatedEnv = z.infer<typeof envSchema>;
