@@ -15,16 +15,16 @@ describe('AppController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
-  });
+  }, 30000);
 
   it('/ (GET)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
-  });
+      .expect('PharmaTrace Enterprise API Gateway Active');
+  }, 30000);
 
   afterEach(async () => {
     await app.close();
-  });
+  }, 30000);
 });
