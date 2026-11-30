@@ -26,8 +26,15 @@ export class VcController {
 
   @Post('issue/batch-release')
   async issueBatchRelease(@Body() body: any) {
+    const key =
+      body.issuerPrivateKey || process.env.VC_ISSUER_PRIVATE_KEY;
+    if (!key && process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'FATAL: VC_ISSUER_PRIVATE_KEY is missing in production environment',
+      );
+    }
     const issuerWallet = new Wallet(
-      body.issuerPrivateKey ||
+      key ||
         '0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d',
     );
     return this.vcService.issueBatchReleaseCredential(
@@ -38,8 +45,15 @@ export class VcController {
 
   @Post('issue/carrier')
   async issueCarrierAccreditation(@Body() body: any) {
+    const key =
+      body.issuerPrivateKey || process.env.VC_CARRIER_ISSUER_KEY;
+    if (!key && process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'FATAL: VC_CARRIER_ISSUER_KEY is missing in production environment',
+      );
+    }
     const issuerWallet = new Wallet(
-      body.issuerPrivateKey ||
+      key ||
         '0x6cbed15c793ce57650b9877cf2182d8001e7294eb314064785645f93a3a13186',
     );
     return this.vcService.issueCarrierAccreditationCredential(
