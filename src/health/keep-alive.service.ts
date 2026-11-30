@@ -36,7 +36,6 @@ export class KeepAliveService implements OnModuleInit, OnModuleDestroy {
       explicitUrl || renderUrl || 'https://pharma-trace-backend.onrender.com';
     const pingEndpoint = `${targetUrl.replace(/\/+$/, '')}/health`;
 
-    // Ping every 10 minutes (Render free tier spins down after 15 min idle)
     const intervalMs = 10 * 60 * 1000;
 
     this.logger.log(
@@ -47,7 +46,6 @@ export class KeepAliveService implements OnModuleInit, OnModuleDestroy {
       this.sendHeartbeat(pingEndpoint);
     }, intervalMs);
 
-    // Initial warm-up ping after 45 seconds
     this.warmupTimer = setTimeout(() => {
       this.sendHeartbeat(pingEndpoint);
     }, 45 * 1000);
