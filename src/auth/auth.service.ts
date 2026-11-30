@@ -237,7 +237,6 @@ export class AuthService implements OnModuleInit {
     user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
     await this.userRepository.save(user);
 
-    // Reset any prior failed attempts counter upon generating new OTP
     await this.redisService.del(`auth:otp_attempts:${email}`);
 
     await this.mailService.sendPasswordResetOtp(user.email, otp);
@@ -312,7 +311,6 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    // Success: clear failed attempts
     await this.redisService.del(attemptsKey);
 
     return {
